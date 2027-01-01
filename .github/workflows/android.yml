@@ -20,3 +20,54 @@ jobs:
         with:
           name: Pics-Android
           path: Pics.apk
+
+  editor-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m venv /tmp/pics-env
+          source /tmp/pics-env/bin/activate
+          pip install playwright
+          python -m http.server 8091 --directory app/src/main/assets &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import glob
+          with sync_playwright() as p:
+           b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+           page=b.new_page(viewport=dict(width=360,height=740))
+           page.set_default_timeout(12000)
+           page.on('pageerror',lambda e:print('ERROR',e))
+           page.add_init_script("""window.Pics={request(id,k,v){
+           if(k==='song')answer(id,JSON.stringify([{art:'mock',title:'Test title',artist:'Sample'}]))
+           else if(['art','thumb'].includes(k))answer(id,document.querySelector('canvas').toDataURL())
+           else {window.saved=v;answer(id,'ok')}
+           }}""")
+           page.goto('http://127.0.0.1:8091')
+           click=lambda s:page.get_by_text(s,exact=True).first.click()
+           click('앨범아트 검색')
+           page.locator('input[type=search]').fill('test')
+           page.locator('section button.primary').click()
+           click('Test title')
+           click('[가사해석]  ＋  곡 제목')
+           assert page.locator('textarea').input_value()=='Test title'
+           page.locator('#fonts').set_input_files(glob.glob('/usr/share/fonts/truetype/**/*.ttf',recursive=True)[0])
+           page.wait_for_function("select()?.font.endsWith('ttf')")
+           page.locator('textarea').fill('JOGIC')
+           page.wait_for_timeout(600)
+           page.reload()
+           page.wait_for_function("doc.items.length===2")
+           assert page.evaluate("select().text==='JOGIC' && document.fonts.size>0")
+           print(page.evaluate("[select().font,select().text,document.fonts.size,doc.src.length]"))
+           page.locator('#save').click()
+           click('JPG  95%')
+           assert page.evaluate("async()=>{let x=await imageFrom('data:image/jpeg;base64,'+saved);return [x.width,x.height]}")==[1920,1080]
+           click('사진');click('9:16')
+           page.locator('#undo').click()
+           assert page.evaluate('doc.ratio')=='16:9'
+           page.locator('#redo').click()
+           assert page.evaluate('doc.ratio')=='9:16'
+           page.locator('#photo').set_input_files(dict(name='local.png',mimeType='image/png',buffer=page.locator('canvas').screenshot()))
+           page.wait_for_function("doc.src.includes('jpeg')")
+           print('ok')
+          PY
