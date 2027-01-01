@@ -49,7 +49,7 @@ jobs:
            page.locator('input[type=search]').fill('test')
            page.locator('section button.primary').click()
            click('Test title')
-           click('[가사해석]  ＋  곡 제목')
+           page.locator('button.card').click()
            assert page.locator('textarea').input_value()=='Test title'
            page.locator('#fonts').set_input_files(glob.glob('/usr/share/fonts/truetype/**/*.ttf',recursive=True)[0])
            page.wait_for_function("select()?.font.endsWith('ttf')")
