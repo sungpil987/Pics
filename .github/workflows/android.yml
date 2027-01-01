@@ -44,6 +44,11 @@ jobs:
            else {window.saved=v;answer(id,'ok')}
            }}""")
            page.goto('http://127.0.0.1:8091')
+           def wait_state(expr):
+            for _ in range(100):
+             if page.evaluate(expr): return
+             page.wait_for_timeout(100)
+            raise AssertionError(expr)
            click=lambda s:page.get_by_text(s,exact=True).first.click()
            click('앨범아트 검색')
            page.locator('input[type=search]').fill('test')
@@ -52,11 +57,11 @@ jobs:
            page.locator('button.card').click()
            assert page.locator('textarea').input_value()=='Test title'
            page.locator('#fonts').set_input_files(glob.glob('/usr/share/fonts/truetype/**/*.ttf',recursive=True)[0])
-           page.wait_for_function("select()?.font.endsWith('ttf')")
+           wait_state("select()?.font.endsWith('ttf')")
            page.locator('textarea').fill('JOGIC')
            page.wait_for_timeout(600)
            page.reload()
-           page.wait_for_function("doc.items.length===2")
+           wait_state("doc.items.length===2")
            assert page.evaluate("select().text==='JOGIC' && document.fonts.size>0")
            print(page.evaluate("[select().font,select().text,document.fonts.size,doc.src.length]"))
            page.locator('#save').click()
@@ -68,6 +73,6 @@ jobs:
            page.locator('#redo').click()
            assert page.evaluate('doc.ratio')=='9:16'
            page.locator('#photo').set_input_files(dict(name='local.png',mimeType='image/png',buffer=page.locator('canvas').screenshot()))
-           page.wait_for_function("doc.src.includes('jpeg')")
+           wait_state("doc.src.includes('jpeg')")
            print('ok')
           PY
