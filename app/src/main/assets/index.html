@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data: blob:; script-src 'self'; style-src 'unsafe-inline'">
+<title>Pics</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--lime:#c4fa69;--line:#303137;--muted:#aaaeb8}
+body{margin:0;background:#101114;color:white;font:14px system-ui,sans-serif;user-select:none;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header,footer,.row,nav,section{display:flex;align-items:center;gap:8px}
+header{padding:10px 14px;flex:none}
+strong{font:italic 1000 27px Arial;letter-spacing:-1.8px;margin-right:auto}
+strong span{color:var(--lime)}
+button,input,textarea,select{font:inherit;color:inherit;border:none;background:#2a2b31;padding:11px;border-radius:12px;min-width:0}
+button{font-weight:650;cursor:pointer;white-space:nowrap}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.32}
+button.on{color:var(--lime);background:#36442c}
+button.primary{color:#101311;background:var(--lime);padding-inline:18px}
+header button:not(.primary){background:none;font-size:23px;padding:6px 8px}
+main{height:39vh;min-height:125px;position:relative;display:grid;place-items:center;background:radial-gradient(#26272c .8px,transparent 1px) 0 0/14px 14px,#090a0c;overflow:hidden}
+canvas{touch-action:none;box-shadow:0 4px 25px #0008}
+#empty{position:absolute;display:grid;justify-items:center;gap:10px}
+.disc{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle,#111 5%,#c4fa69 6% 29%,transparent 30%),repeating-radial-gradient(#0000 0px 3px,#0005 4px),conic-gradient(#161619,#595b62,#161619,#51535c,#161619);box-shadow:0 0 0 1px #393941;transform:rotate(-25deg)}
+h2,h3,p{margin:0}
+h2{font-size:19px;letter-spacing:-.7px}
+p,small{font-size:12px;color:var(--muted);line-height:1.6}
+footer{font-size:12px;padding:8px 14px;color:var(--muted);justify-content:space-between}
+footer button{font-size:12px;padding:6px 10px}
+nav{gap:0;background:#1a1b20;border-radius:20px 20px 0 0;flex:none}
+nav button{background:none;flex:1;border-radius:0;padding:15px 0;color:var(--muted);font-size:13px}
+nav button.on{background:none;border-bottom:2px solid}
+article{background:#1a1b20;flex:1;overflow:auto;padding:15px 14px 36px}
+section{align-items:stretch;flex-direction:column;gap:14px;max-width:680px;margin:auto}
+.row>*{flex:1}
+.wrap{flex-wrap:wrap}
+label{display:flex;gap:10px;align-items:center;font-size:13px;color:#d4d6df}
+label span{width:56px}
+output{width:42px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--lime);padding:0;height:26px}
+input[type=color]{height:38px;padding:4px;width:54px}
+textarea,input{user-select:text}
+textarea{width:100%;resize:vertical}
+#results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 10px}
+#results button{text-align:left;background:none;padding:0}
+#results img{width:100%;aspect-ratio:1;border-radius:10px;background:#313238;display:block;margin-bottom:6px}
+#results b,#results small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#notice{position:fixed;bottom:13%;background:#f2f3f7;color:#111;border-radius:18px;max-width:95%;padding:12px 18px;align-self:center;font-weight:600;box-shadow:0 3px 25px #0006;pointer-events:none}
+.card{text-align:left;background:linear-gradient(120deg,#39432b,#232721);padding:18px;color:var(--lime);font-size:18px}
+.card small{display:block;font-weight:400;margin-top:6px;color:#d3ddc4}
+[hidden]{display:none!important}
+@media(max-height:610px){main{height:27vh;min-height:80px}.disc,footer,#empty p{display:none}header{padding:3px 10px}nav button{padding:8px 0}}
+</style>
+<header><strong>Pics<span>.</span></strong><button id="undo" aria-label="실행 취소">↶</button><button id="redo" aria-label="다시 실행">↷</button><button class="primary" id="save">저장 ↑</button></header>
+<main><canvas></canvas><div id="empty"><div class="disc"></div><h2>어떤 커버로 시작할까?</h2><p>사진을 고르거나 곡과 앨범을 검색해 봐.</p><div class="row"><button id="gallery">＋ 내 사진</button><button class="primary" id="find">앨범아트 검색</button></div></div></main>
+<footer><span id="size"></span><span id="state"></span><button id="clean">미리보기</button></footer>
+<nav></nav><article><section></section></article>
+<input hidden type="file" id="photo" accept="image/*">
+<input hidden type="file" id="fonts" multiple>
+<div id="notice" hidden></div>
+<script src="editor.js"></script>
+</html>
